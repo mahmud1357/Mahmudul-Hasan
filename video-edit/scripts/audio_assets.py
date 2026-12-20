@@ -3,7 +3,7 @@
 Usage: python audio_assets.py OUT_DIR DURATION DROP_START DROP_END
 Writes music.wav plus sfx_*.wav at 44.1 kHz stereo.
 """
-import sys, wave
+import os, sys, wave
 import numpy as np
 
 SR = 44100
@@ -157,6 +157,7 @@ def music(dur, drop0, drop1, bpm=100):
 
 if __name__ == "__main__":
     od, dur, d0, d1 = sys.argv[1], *map(float, sys.argv[2:5])
+    os.makedirs(od, exist_ok=True)
     save(f"{od}/music.wav", music(dur, d0, d1))
     save(f"{od}/sfx_whoosh.wav", whoosh())
     save(f"{od}/sfx_whoosh_soft.wav", whoosh(0.45, 400, 2500, 0.5))

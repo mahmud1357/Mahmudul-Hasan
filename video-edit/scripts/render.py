@@ -445,7 +445,8 @@ def cmd_frames(a, b, out):
         mf = next(reader)
         enc.stdin.write(render_frame(n, E, mf).tobytes())
     enc.stdin.close()
-    enc.wait()
+    if enc.wait():
+        raise subprocess.CalledProcessError(enc.returncode, enc.args)
 
 
 def cmd_still(times, out_dir):
