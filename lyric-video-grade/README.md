@@ -28,4 +28,4 @@ scripts/shots.py SRC > scripts/cuts.txt     # shot boundaries (dissolve-aware)
 scripts/render.sh SRC master.mp4            # CRF 17 master (~350 MB)
 scripts/deliver.sh master.mp4 final.mp4     # ~89 MB upload copy
 ```
-`render.sh SRC out.mp4 "-t 20"` renders a 20-second preview.
+`render.sh SRC out.mp4 20` renders a 20-second preview.

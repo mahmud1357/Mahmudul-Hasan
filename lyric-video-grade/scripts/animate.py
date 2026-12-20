@@ -3,11 +3,12 @@
 
 Only rows [Y0, Y1) are animated; the black top bar and the lyric band below
 are copied byte-for-byte. Writes raw bgr24 frames to stdout.
-usage: animate.py SRC "t1 t2 ..."   (shot boundaries in seconds)
+usage: animate.py SRC "t1 t2 ..." [SECONDS]   (shot boundaries; optional length)
 """
 import subprocess, sys, math, numpy as np, cv2
 
 src, cuts = sys.argv[1], [float(c) for c in sys.argv[2].split()]
+limit = sys.argv[3:4] and ["-t", sys.argv[3]]
 W, H, FPS, Y0, Y1 = 1920, 1080, 25, 110, 880
 RH = Y1 - Y0
 FRAME = W * H * 3
@@ -52,7 +53,7 @@ def leak(t, near, idx):
     img = g[..., None] * col * s * 0.42
     return cv2.resize(img.astype(np.float32), (W, RH), interpolation=cv2.INTER_CUBIC)
 
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-an", "-f", "rawvideo",
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, *limit, "-an", "-f", "rawvideo",
                         "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
 out = sys.stdout.buffer
 n = 0
@@ -78,3 +79,5 @@ while len(buf := dec.stdout.read(FRAME)) == FRAME:
     frame[Y0:Y1] = moved
     out.write(frame.tobytes())
     n += 1
+if dec.wait():
+    sys.exit(f"decoder failed with status {dec.returncode}")
