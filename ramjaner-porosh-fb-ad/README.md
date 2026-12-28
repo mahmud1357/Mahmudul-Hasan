@@ -9,7 +9,7 @@ the sound effects, and ffmpeg encodes the result.
 | File | What it is |
 | --- | --- |
 | `Ramjaner_Porosh_S6_FB_Feed_4x5_1080x1350.mp4` | Final ad: 1080×1350 (4:5), H.264 High, yuv420p, BT.709 SDR, 30 fps, AAC 48 kHz stereo 192 kb/s, 68.17 s, −14.2 LUFS / −1.1 dBTP |
-| `Ramjaner_Porosh_S6_Captions.srt` | The supplied SRT's words, unchanged, regrouped into the on-screen caption pages with word-refined timing (for Facebook caption upload) |
+| `Ramjaner_Porosh_S6_Captions.srt` | The supplied SRT's words, unchanged, grouped into short caption pages with word-refined timing. It is a sidecar file for Facebook's optional captions; the video itself has no burned-in subtitles |
 
 `prep.py` also writes `Money_Animation_Keyed_Alpha_ProRes4444.mov` (keyed money animation with alpha). It is ~78 MB, so it
 is delivered as an upload rather than committed.
@@ -18,10 +18,10 @@ is delivered as an upload rather than committed.
 
 | Module | Role |
 | --- | --- |
-| `timing.py` | Parses the SRT, detects pauses in the voice-over, and spreads each cue's words over its speech time; pauses snap to word boundaries. All animation and subtitle timing derives from this. `pages()` groups words into caption pages. |
+| `timing.py` | Parses the SRT, detects pauses in the voice-over, and spreads each cue's words over its speech time; pauses snap to word boundaries. All animation timing derives from this. `pages()` groups words into the pages of the sidecar SRT. |
 | `prep.py` | Extracts the footage ranges used (30 fps), face-tracks the close-ups for auto-reframing, chroma-keys the green-screen money animation (green-dominance key, edge choke and despill), and cuts the round logo badge from its square backing without altering the design. |
 | `lib.py` | Compositing primitives: Bengali text sprites shaped with HarfBuzz/raqm, easing, 4:5 crop windows (never stretched), grade and vignette, brand backgrounds (Islamic star lattice, rays, particles), and the transitions (zoom-punch, push, band wipe, iris, flash). |
-| `timeline.py` | The edit. It has 21 scenes keyed to spoken words via `wt()`, plus kinetic type, pills, cards, the phone mock-up, the keyed money composite, the counter, confetti, the persistent logo and contact chip, and karaoke captions. Elements register their SFX as they are built. `frame(scenes, t)` returns one frame. |
+| `timeline.py` | The edit. It has 21 scenes keyed to spoken words via `wt()`, plus kinetic type, pills, cards, the phone mock-up, the keyed money composite, the counter, confetti, and the persistent logo and contact chip. There are no burned-in subtitles; on-screen text is motion-graphics headlines only. Elements register their SFX as they are built. `frame(scenes, t)` returns one frame. |
 | `render.py` | `preview t…` writes PNG stills. `video [jobs]` renders all frames in parallel chunks. `events` dumps the SFX cue list. `srt PATH` exports the captions. |
 | `sfx.py` | Synthesizes whooshes, whips, pops, ticks, impacts, risers, shimmers, cash and coin hits, dings and the counter ticks, then mixes them at the event times. |
 | `mix.sh` | Applies two-pass loudnorm to the original voice-over (words untouched), adds the SFX bus underneath, runs a true-peak limiter and muxes the AAC audio. |

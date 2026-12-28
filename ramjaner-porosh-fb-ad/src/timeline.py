@@ -1,4 +1,4 @@
-"""The edit: scenes, kinetic type, overlays and subtitle track, all timed from the voice-over.
+"""The edit: scenes, kinetic type and persistent overlays (no burned-in subtitles), all timed from the voice-over.
 
 Every element registers its sound effects in SFX at construction, so picture and sound share one source of truth.
 """
@@ -749,7 +749,7 @@ def panel_sprite(pw, ph, big, label):
         put(card, num, tx, cy0 + ns * 0.36, anchor=(num.ox + num.adv / 2, num.oy))
     return Sprite(card)
 
-# ---------------------------------------------------------------- persistent overlays & subtitles
+# ---------------------------------------------------------------- persistent overlays
 LOGO_VIS = [(0.35, 7.86), (11.70, 62.30)]
 CHIP_VIS = [(4.6, 7.86), (11.85, 37.10), (43.40, 62.30)]
 
@@ -777,40 +777,6 @@ def overlays(cv, t):
         s, w = chip()
         put(cv, s, W - 50 - w / 2 + (1 - a) * 40, 110, alpha=a)
 
-SUB_Y = 1192
-
-@functools.lru_cache(None)
-def sub_word(text, col):
-    return text_sprite(text, 'bold', 50, fill=col, shadow=0)
-
-def subtitles(cv, t):
-    page = next((p for p in PAGES if p['s'] <= t < p['e']), None)
-    if not page:
-        return
-    words = page['words']
-    disp = [w['w'][0].upper() + w['w'][1:] if w['w'][0].isascii() else w['w'] for w in words]
-    sp = font('bold', 50).getlength(' ') * 1.7
-    sprs = [sub_word(d, WHITE) for d in disp]
-    total = sum(s.adv for s in sprs) + sp * (len(sprs) - 1)
-    k = min(1.0, 900 / total)
-    p = prog(t, page['s'], 0.14)
-    out = prog(t, page['e'] - 0.1, 0.1)
-    a = clamp(p) * (1 - out)
-    bw, bh = int(total * k + 64), 82
-    put(cv, rrect(bw // 4 * 4 + 4, bh, 26, (24, 10, 2, 200)), 540, SUB_Y + (1 - p) * 10, alpha=a)
-    x = 540 - total * k / 2
-    active = max((i for i, w in enumerate(words) if w['s'] <= t), default=-1)
-    for i, (d, s) in enumerate(zip(disp, sprs)):
-        if i == active:
-            s2, al = sub_word(d, GOLD), a
-            bump = 1 + 0.08 * (1 - prog(t, words[i]['s'], 0.18))
-        elif i < active:
-            s2, al, bump = s, a, 1.0
-        else:
-            s2, al, bump = s, a * 0.45, 1.0
-        put(cv, s2, x + s.adv * k / 2, SUB_Y + 17 + (1 - p) * 10, scale=k * bump, alpha=al, anchor=(s.ox + s.adv / 2, s.oy))
-        x += (s.adv + sp) * k
-
 # ---------------------------------------------------------------- frame assembly
 TR_D = 0.4
 
@@ -831,5 +797,4 @@ def frame(scenes, t):
     else:
         img = sc.render(t)
     overlays(img, t)
-    subtitles(img, t)
     return img.convert('RGB')
