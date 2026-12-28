@@ -605,13 +605,13 @@ def build():
         Line(['সর্বোচ্চ', 'দুই', 'মিনিটের'], 540, 940, [wt('সর্বোচ্চ'), wt('দুই'), wt('মিনিটের')], 'big', 'pop', t_out=tsw, size=96),
         Pill('Video Record করো', 540, 1062, wt('video'), t_out=tsw, ico=0xe04b),
         Line(['ভিডিওটি', 'পাঠিয়ে', 'দাও'], 540, 935, [tsw, wt('পাঠিয়ে'), wt('দাও')], 'big', 'pop', t_out=t1, size=92),
-        Fn(lambda cv, t: number_panel(cv, t, 540, 1062, wt('নির্ধারিত'), t1, label='WhatsApp নম্বর')),
+        Fn(lambda cv, t, t1=t1: number_panel(cv, t, 540, 1062, wt('নির্ধারিত'), t1, label='WhatsApp নম্বর')),
     ]))
     sfx(wt('নির্ধারিত'), 'ding', -1)
     # 15 — 100 Taka registration fee: keyed money animation
     t0, t1 = t1, wt('প্রাথমিক') - 0.04
     S.append(Scene(t0, t1, 'iris', [
-        Fn(bg_brown), Fn(lambda cv, t: rays(cv, t, 540, 440, 1500, 0.22 * smooth(t0, t0 + 0.4, t), speed=14)),
+        Fn(bg_brown), Fn(lambda cv, t, t0=t0: rays(cv, t, 540, 440, 1500, 0.22 * smooth(t0, t0 + 0.4, t), speed=14)),
         Money(540, 430, 640, t0, t1),
         Line(['মাত্র'], 540, 808, wt('মাত্র'), 'lead', 'rise', t_out=t1, snd=None, size=60),
         Line(['১০০', 'টাকা'], 540, 915, [wt('১০০'), wt('টাকা')], 'big', 'pop', t_out=t1, size=150, glow=(GOLD, 0.45), gain=2),
@@ -627,7 +627,7 @@ def build():
     ]))
     # 17 — Grand finale
     t0, t1 = t1, wt('আর', 51.5) - 0.02
-    def finale(cv, t):
+    def finale(cv, t, t0=t0, t1=t1):
         s = tspr('চূড়ান্ত পর্ব', style('big', size=140, glow=(GOLD, 0.5)))
         p = prog(t, wt('চূড়ান্ত'), 0.45)
         if p <= 0:
@@ -694,7 +694,7 @@ def build():
     # 21 — End card: logo, CTA, contact number, tagline
     t0, t1 = t1, DUR + 1
     tr = wt('রমজানের', 63.5)
-    def logo_end(cv, t):
+    def logo_end(cv, t, t0=t0):
         p = prog(t, t0 + 0.05, 0.7)
         im = logo(400)
         sp = prog(t, tr, 1.0)
@@ -707,7 +707,7 @@ def build():
     S.append(Scene(t0, t1, 'band', [
         Fn(bg_brown), Fn(logo_end),
         Line(['Registration', 'করো', 'আজই'], 540, 620, [wt('Registration', 62), wt('করো', 62.5), wt('আজই', 63)], 'big', 'pop', size=100, gain=1),
-        Fn(lambda cv, t: number_panel(cv, t, 540, 770, t0 + 0.6, 1e9, big=True, label='যোগাযোগ')),
+        Fn(lambda cv, t, t0=t0: number_panel(cv, t, 540, 770, t0 + 0.6, 1e9, big=True, label='যোগাযোগ')),
         Line(['রমজানের', 'পরশ', '•', 'সিজন', '৬'], 540, 925, [tr, wt('পরশ', 64), wt('পরশ', 64) + 0.05, wt('সিজন', 65), wt('সিক্স', 65)], 'lead', 'rise', snd='whoosh_s', gain=-4, size=56),
         Line(['জীবন', 'হোক', 'মহিমান্বিত'], 540, 1035, [wt('জীবন'), wt('হোক', 66.8), wt('মহিমান্বিত')], dict(kind='script', size=84, grad=GOLD_GRAD, shadow=0.6), 'pop', snd='shimmer', gain=-3),
     ]))

@@ -40,10 +40,13 @@ def track(dst):
     json.dump(track, open(f'{dst}/track.json', 'w'))
 
 def key_money():
-    """Green-dominance key with soft edges and spill suppression -> RGBA PNGs + ProRes 4444."""
-    src = glob.glob(f'{SRC}/04_Green_Screen_Money/*.mp4')[0]
+    """Green-dominance key with soft edges and spill suppression -> RGBA PNGs in WORK/money (cached once complete)."""
     dst = f'{WORK}/money'
-    os.makedirs(dst, exist_ok=True)
+    if os.path.isdir(dst):
+        return
+    src = glob.glob(f'{SRC}/04_Green_Screen_Money/*.mp4')[0]
+    tmp = dst + '.partial'
+    os.makedirs(tmp, exist_ok=True)
     cap = cv2.VideoCapture(src)
     i = 0
     while True:
@@ -58,11 +61,18 @@ def key_money():
         a = np.clip((a - 0.04) / 0.92, 0, 1)            # choke stray fringe
         g2 = np.minimum(g, np.maximum(r, b) * 1.0 + 4)  # despill
         out = np.dstack([r, g2, b, a * 255]).clip(0, 255).astype(np.uint8)
-        Image.fromarray(out, 'RGBA').save(f'{dst}/{i:04d}.png')
+        Image.fromarray(out, 'RGBA').save(f'{tmp}/{i:04d}.png')
         i += 1
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30000/1001', '-i', f'{dst}/%04d.png', '-c:v', 'prores_ks',
-                    '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0',
-                    f'{OUT}/Money_Animation_Keyed_Alpha_ProRes4444.mov'], check=True)
+    os.rename(tmp, dst)
+
+def export_money():
+    """ProRes 4444 (alpha) deliverable of the keyed money animation; skipped only if it already exists."""
+    mov = f'{OUT}/Money_Animation_Keyed_Alpha_ProRes4444.mov'
+    if os.path.exists(mov):
+        return
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30000/1001', '-i', f'{WORK}/money/%04d.png', '-c:v', 'prores_ks',
+                    '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', mov + '.tmp.mov'], check=True)
+    os.rename(mov + '.tmp.mov', mov)
 
 def logo():
     """Circular cut of the round badge (design untouched; only the square brown backing removed)."""
@@ -80,6 +90,6 @@ def logo():
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     extract()
-    if not os.path.isdir(f'{WORK}/money'):
-        key_money()
+    key_money()
+    export_money()
     logo()

@@ -3,6 +3,7 @@
 set -e
 P="${PROJ:?set PROJ to the project working directory}"
 mkdir -p "$P/fonts" "$P/models"
+P=$(cd "$P" && pwd)
 B=https://github.com/google/fonts/raw/main/ofl
 cd "$P/fonts"
 curl -sSL -o AnekBangla.ttf "$B/anekbangla/AnekBangla%5Bwdth,wght%5D.ttf"
